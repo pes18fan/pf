@@ -23,3 +23,8 @@ Still VERY incomplete!
         - Uses the `allocator_t` interface.
 - pf_argparse.h
     - A CLI argument parser.
+
+## TODO
+
+- hashmaps
+- argparse rewrite

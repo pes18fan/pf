@@ -1,5 +1,6 @@
 // Just a showcase
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 
 #define PF_IMPLEMENTATION
@@ -148,12 +149,12 @@ void showcase_pf_allocator(void)
     }
     mem_free(NULL, chars);
 
-    // Using an alternate allocator (arena)
-    uint8_t buf[1024];
+    // Mixing up allocators
+    const size_t SZ = 1024;
+    uint8_t *buf = mem_alloc(NULL, SZ);
     arena_t arena;
-    arena_init(&arena, buf, sizeof buf);
+    arena_init(&arena, buf, SZ);
     allocator_t alloc = arena_allocator(&arena);
-
     char *mem = mem_alloc(&alloc, 10);
     strv_t str2 = STRLIT("hellope!");
     for (size_t i = 0; i < str2.len; i++) {
@@ -161,6 +162,8 @@ void showcase_pf_allocator(void)
         printf("we have: %c\n", mem[i]);
     }
     mem_free_all(&alloc);
+
+    mem_free(NULL, buf);
 }
 
 int main(void)

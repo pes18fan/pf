@@ -365,13 +365,14 @@ typedef struct {
 } pf_allocator_t;
 
 // Allocate a buffer of `len` bytes.
-// Uses the provided allocator, or the default (C `malloc`) if NULL is passed.
+// Uses the provided allocator, or the default (C `malloc` with zeroing) if NULL
+// is passed.
 void *pf_mem_alloc(const pf_allocator_t *allocator, size_t len);
 
 // Resize the provided memory block, possibly moving it.
 // Uses the provided allocator if it implements remap, or the default (C
-// `realloc`) if NULL is passed. If neither is true, this function does nothing
-// and returns NULL.
+// `realloc` with new memory zeroed) if NULL is passed. If neither is true, this
+// function does nothing and returns NULL.
 void *pf_mem_remap(const pf_allocator_t *allocator, void *ptr, size_t old_len,
                    size_t new_len);
 
