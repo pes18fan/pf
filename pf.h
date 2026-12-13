@@ -43,6 +43,8 @@ SHORT NAMES
 #endif
 
 #ifndef PF_NO_SHORT_NAMES
+#undef byte_t
+#define byte_t pf_byte_t
 #undef panic
 #define panic pf_panic
 #undef panicf
@@ -101,6 +103,8 @@ SHORT NAMES
 #define str_t pf_str_t
 #undef strv_t
 #define strv_t pf_strv_t
+#undef rune_t
+#define rune_t pf_rune_t
 #undef rune_decode
 #define rune_decode pf_rune_decode
 #undef rune_encode
@@ -220,7 +224,7 @@ SHORT NAMES
 #define COMPILER_MSVC
 #endif
 
-typedef uint8_t byte_t;
+typedef uint8_t pf_byte_t;
 
 /// ----------------
 /// Panics and assertions
@@ -480,14 +484,14 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
 // are deallocated automatically once `BLOCK` concludes.
 // Naturally, `BLOCK` MUST be a `{}` block, or any construct that ends with one
 // (like a braced `for` loop or `if` statement).
-#define PF_WITH_SCRATCH_ARENA_SIZED(size, BLOCK)             \
-    do {                                                     \
-        byte_t __buf[size];                                  \
-        arena_t __arena;                                     \
-        arena_init(&__arena, __buf, sizeof __buf);           \
-        allocator_t __allocator = arena_allocator(&__arena); \
-        allocator_t *SCRATCH = &__allocator;                 \
-        BLOCK                                                \
+#define PF_WITH_SCRATCH_ARENA_SIZED(size, BLOCK)                \
+    do {                                                        \
+        pf_byte_t __buf[size];                                  \
+        pf_arena_t __arena;                                     \
+        pf_arena_init(&__arena, __buf, sizeof __buf);           \
+        pf_allocator_t __allocator = arena_allocator(&__arena); \
+        const pf_allocator_t *SCRATCH = &__allocator;           \
+        BLOCK                                                   \
     } while (0);
 
 // Same as PF_WITH_SCRATCH_ARENA_SIZED, but with a predefined arena size of
@@ -514,24 +518,24 @@ typedef struct {
 } pf_strv_t;
 
 // A Unicode codepoint.
-typedef uint32_t rune_t;
+typedef uint32_t pf_rune_t;
 
 // Decode a single codepoint from a UTF-8 encoded string.
 // Returns the codepoint, and stores its byte size in `len`.
 // Assumes the provided string is valid UTF-8.
 // Function definition adapted from the one shown in Jimmy Lefevre's talk at
 // Better Software Conference 2026.
-rune_t pf_rune_decode(char *s, size_t *len);
+pf_rune_t pf_rune_decode(char *s, size_t *len);
 
 // Encode a codepoint to UTF-8.
 // Returns byte size of the encoded codepoint, and the encoded bytes in `out`.
 // If `cp` is not a valid Unicode codepoint, -1 is returned.
-int pf_rune_encode(rune_t cp, unsigned char out[4]);
+int pf_rune_encode(pf_rune_t cp, unsigned char out[4]);
 
-// Returns the ASCII value for the given rune_t if it is in range. Otherwise
+// Returns the ASCII value for the given pf_rune_t if it is in range. Otherwise
 // it returns -1.
 // If the return value is not -1, it can be safely casted to `char`.
-static inline int PF_RUNETOASCII(rune_t r)
+static inline int PF_RUNETOASCII(pf_rune_t r)
 { return (r < 128) ? (int) r : -1; }
 
 // Convert a pf_str_t to a pf_strv_t.
@@ -660,10 +664,10 @@ pf_strv_t _pf_str_trim(pf_str_t s, const char *cutset);
     _Generic((s), pf_str_t: _pf_str_trim, pf_strv_t: _pf_strv_trim)((s), \
                                                                     (cutset))
 
-rune_t _pf_strv_index(pf_strv_t sv, size_t idx);
-rune_t _pf_str_index(pf_str_t s, size_t idx);
+pf_rune_t _pf_strv_index(pf_strv_t sv, size_t idx);
+pf_rune_t _pf_str_index(pf_str_t s, size_t idx);
 
-// Index the codepoint `idx` in `s` and return it as a rune_t.
+// Index the codepoint `idx` in `s` and return it as a pf_rune_t.
 // `s` may be a pf_str_t or pf_strv_t.
 // This is an O(n) operation.
 // If the index is too small or too large, an error message
@@ -714,12 +718,12 @@ pf_str_iterator_t _pf_str_iterator_new(pf_str_t sv);
         pf_str_t: _pf_str_iterator_new, \
         pf_strv_t: _pf_strv_iterator_new)((s))
 
-// Decode and get the next codepoint from `it` as a rune_t.
+// Decode and get the next codepoint from `it` as a pf_rune_t.
 // If `len` is not NULL, the byte size of the codepoint is stored in it.
 // If the iterator is done, it returns the 0 (the null character) and stores
 // 0 in `len` (if it is not NULL). It is recommended to use
 // pf_iterator_is_done to check if the iterator is done, though.
-rune_t pf_str_iterator_next(pf_str_iterator_t *it, size_t *len);
+pf_rune_t pf_str_iterator_next(pf_str_iterator_t *it, size_t *len);
 
 // Checks if the iterator `it` is exhausted.
 bool pf_str_iterator_is_done(pf_str_iterator_t it);
@@ -1103,10 +1107,10 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena)
 
 // TODO: make this more robust, it currently just assumes `s` is always valid
 // UTF-8
-rune_t pf_rune_decode(char *s, size_t *len)
+pf_rune_t pf_rune_decode(char *s, size_t *len)
 {
-    byte_t c = (byte_t) *s;
-    rune_t cp;
+    pf_byte_t c = (pf_byte_t) *s;
+    pf_rune_t cp;
     switch (c & 0xf0) {
     case 0xf0:
         cp = c & 7;
@@ -1133,7 +1137,7 @@ rune_t pf_rune_decode(char *s, size_t *len)
     return cp;
 }
 
-int pf_rune_encode(rune_t cp, unsigned char out[4])
+int pf_rune_encode(pf_rune_t cp, unsigned char out[4])
 {
     int len;
     if (cp <= 0x7f) {
@@ -1333,14 +1337,14 @@ pf_strv_t _pf_strv_slice(pf_strv_t sv, size_t start, size_t end)
 pf_strv_t _pf_str_slice(pf_str_t s, size_t start, size_t end)
 { return _pf_strv_slice(PF_STRTOVIEW(s), start, end); }
 
-rune_t _pf_strv_index(pf_strv_t sv, size_t idx)
+pf_rune_t _pf_strv_index(pf_strv_t sv, size_t idx)
 {
     const char *p = pf_strv_to_cstring_unsafe(sv);
     size_t cps = 0;
     size_t bytes = 0;
     while (bytes < sv.len) {
         size_t len;
-        rune_t cp = pf_rune_decode((char *) p, &len);
+        pf_rune_t cp = pf_rune_decode((char *) p, &len);
         if (cps == idx)
             return cp;
 
@@ -1352,7 +1356,7 @@ rune_t _pf_strv_index(pf_strv_t sv, size_t idx)
     pf_panicf("invalid index %zu for s with %zu codepoints", idx, cps);
 }
 
-rune_t _pf_str_index(pf_str_t s, size_t idx)
+pf_rune_t _pf_str_index(pf_str_t s, size_t idx)
 { return _pf_strv_index(PF_STRTOVIEW(s), idx); }
 
 char _pf_strv_index_byte(pf_strv_t sv, size_t idx)
@@ -1447,9 +1451,9 @@ pf_str_iterator_t _pf_strv_iterator_new(pf_strv_t sv)
 pf_str_iterator_t _pf_str_iterator_new(pf_str_t s)
 { return _pf_strv_iterator_new(PF_STRTOVIEW(s)); }
 
-rune_t pf_str_iterator_next(pf_str_iterator_t *it, size_t *len)
+pf_rune_t pf_str_iterator_next(pf_str_iterator_t *it, size_t *len)
 {
-    rune_t cp;
+    pf_rune_t cp;
     size_t cplen;
 
     if (it->_state == _pf_str_iterator_iterating) {
@@ -1469,7 +1473,7 @@ rune_t pf_str_iterator_next(pf_str_iterator_t *it, size_t *len)
             *len = 0;
     }
 
-    return (rune_t) cp;
+    return (pf_rune_t) cp;
 }
 
 bool pf_str_iterator_is_done(pf_str_iterator_t it)
