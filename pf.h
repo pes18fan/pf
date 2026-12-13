@@ -567,7 +567,7 @@ void _pf_str_grow_with_str(const pf_allocator_t *allocator, pf_str_t *a,
     _Generic((b),                          \
         pf_str_t: _pf_str_grow_with_str,   \
         pf_strv_t: _pf_str_grow_with_strv, \
-        const char *: _pf_str_grow_with_charstar)((allocator), (a), (b))
+        char *: _pf_str_grow_with_charstar)((allocator), (a), (b))
 
 pf_str_t _pf_strv_concat(const pf_allocator_t *allocator, pf_strv_t a,
                          pf_strv_t b);
