@@ -184,6 +184,12 @@ SHORT NAMES
 #include <stdnoreturn.h>  // For panic_impl
 #include <string.h>
 
+// ----------------
+// Random aliases
+// ----------------
+
+typedef uint8_t byte_t;
+
 /// ----------------
 /// Panics and assertions
 /// ----------------
