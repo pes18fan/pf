@@ -93,6 +93,10 @@ SHORT NAMES
 #define arena_init pf_arena_init
 #undef arena_allocator
 #define arena_allocator pf_arena_allocator
+#undef WITH_SCRATCH_ARENA_SIZED
+#define WITH_SCRATCH_ARENA_SIZED PF_WITH_SCRATCH_ARENA_SIZED
+#undef WITH_SCRATCH_ARENA
+#define WITH_SCRATCH_ARENA PF_WITH_SCRATCH_ARENA
 #undef str_t
 #define str_t pf_str_t
 #undef strv_t
@@ -467,6 +471,26 @@ void pf_arena_init(pf_arena_t *arena, void *backing_buf,
 // deallocated all at once via `free_all`.
 // Calling `free` with this allocator is a no-op.
 pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
+
+// Expands to a block which prepares a arena allocator backed by a buffer with
+// a size of `size` bytes and places a pointer to it in the variable `SCRATCH`,
+// and inserts `BLOCK`; thus allowing the code in `BLOCK` to access the variable
+// `SCRATCH` to perform temporary allocations.
+// As the arena and its backing buffer are all stack allocated variables they
+// are deallocated automatically once `BLOCK` concludes.
+#define PF_WITH_SCRATCH_ARENA_SIZED(size, BLOCK)             \
+    do {                                                     \
+        byte_t __buf[size];                                  \
+        arena_t __arena;                                     \
+        arena_init(&__arena, __buf, sizeof __buf);           \
+        allocator_t __allocator = arena_allocator(&__arena); \
+        allocator_t *SCRATCH = &__allocator;                 \
+        BLOCK                                                \
+    } while (0);
+
+// Same as PF_WITH_SCRATCH_ARENA_SIZED, but with a predefined arena size of
+// 512 bytes.
+#define PF_WITH_SCRATCH_ARENA(BLOCK) PF_WITH_SCRATCH_ARENA_SIZED(512, BLOCK)
 
 /// ----------------
 /// Strings and string views
