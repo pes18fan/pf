@@ -120,7 +120,7 @@ typedef struct pf_argparser_t {
 // prints the error to stderr and exits the program with status 1. `arg_ptr`
 // will be one of these respective values in the case the subcommand is never
 // provided (and thus no argument ever parsed):
-//      - 'i': 0xdeadbeef
+//      - 'i': INT_MIN
 //      - 's': ""
 //      - 'b': false
 // `arg_description` can be set to NULL if it is not desired or applicable.
@@ -146,7 +146,7 @@ void pf_argparser_destroy(pf_argparser_t *parent);
 // function prints the error to stderr and exits the program with status 1.
 // `arg_ptr` will be one of these respective values in the case the flag is
 // never provided (and thus no argument ever parsed):
-//      - 'i': 0xdeadbeef
+//      - 'i': INT_MIN
 //      - 's': ""
 //      - 'b': false
 // `arg_description` can be set to NULL if it is not desired or applicable.
@@ -234,7 +234,7 @@ pf_argparser_t *pf_argparser_make(pf_argparser_t *parent, const char *name,
     // Set some sentinel values for the cases where no argument was read
     switch (kind) {
     case pf_argparser_arg_int:
-        *((int *) arg_ptr) = 0xdeadbeef;
+        *((int *) arg_ptr) = INT_MIN;
         break;
     case pf_argparser_arg_str:
         *((const char **) arg_ptr) = "";
@@ -339,7 +339,7 @@ void pf_argparser_flag_add(pf_argparser_t *parser, const char *name,
     // Set some sentinel values for the cases where no argument was read
     switch (kind) {
     case pf_argparser_arg_int:
-        *((int *) arg_ptr) = 0xdeadbeef;
+        *((int *) arg_ptr) = INT_MIN;
         break;
     case pf_argparser_arg_str:
         *((const char **) arg_ptr) = "";
@@ -697,7 +697,6 @@ int pf_argparse(pf_argparser_t *parser, int argc, const char *argv[])
     if (skipped == -1)
         return skipped;
 
-    argv += skipped;
     argc -= skipped;
 
     return initial_argc - argc;

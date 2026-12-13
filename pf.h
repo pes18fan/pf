@@ -207,60 +207,73 @@ static inline void fputi(int n, FILE *stream)
     if (n < 0)
         *--p = '-';
 
-    size_t len = buf + sizeof buf - p;
+    size_t len = (size_t) (buf + sizeof buf - p);
     for (size_t i = 0; i < len; i++)
         fputc(p[i], stream);
 }
 
-// End the program with a formatted error message.
-// If do_abort is true, the program aborts instead of exiting and avoids
-// calling any formatted printing functions, only writing the prefix and
-// format string.
+#if defined(__GNUC__) || defined(__clang__)
+#define _PF_PRINTF_FORMAT(fmt_idx, arg_idx) \
+    __attribute__((format(printf, fmt_idx, arg_idx)))
+#else
+#define _PF_PRINTF_FORMAT(fmt_index, arg_idx)
+#endif
+
 noreturn static inline void panic_impl(const char *prefix, const char *file,
                                        const char *function_name, int line,
-                                       bool do_abort, const char *fmt, ...)
+                                       const char *fmt, ...)
+    _PF_PRINTF_FORMAT(5, 6);
+
+// End the program with a formatted error message.
+noreturn static inline void panic_impl(const char *prefix, const char *file,
+                                       const char *function_name, int line,
+                                       const char *fmt, ...)
 {
-    if (do_abort) {
-        fputs(prefix, stderr);
-        fputc(':', stderr);
-        fputc(' ', stderr);
-        fputs(fmt, stderr);
-        fputc('\n', stderr);
-        fputs("    at line ", stderr);
-        fputi(line, stderr);
-        fputs(" in file ", stderr);
-        fputs(file, stderr);
-        fputc('\n', stderr);
-        fputs("    in function ", stderr);
-        fputs(function_name, stderr);
-        fputc('\n', stderr);
-        abort();
-    } else {
-        va_list list;
-        va_start(list, fmt);
-        fprintf(stderr, "%s: ", prefix);
-        vfprintf(stderr, fmt, list);
-        va_end(list);
-        putc('\n', stderr);
-        fprintf(stderr,
-                "    at line %d in file %s\n"
-                "    in function %s\n",
-                line, file, function_name);
-        exit(1);
-    }
+    va_list list;
+    va_start(list, fmt);
+    fprintf(stderr, "%s: ", prefix);
+    vfprintf(stderr, fmt, list);
+    va_end(list);
+    putc('\n', stderr);
+    fprintf(stderr,
+            "    at line %d in file %s\n"
+            "    in function %s\n",
+            line, file, function_name);
+    exit(1);
+}
+
+// End the program abnormally with an error message.
+noreturn static inline void fatal_impl(const char *prefix, const char *file,
+                                       const char *function_name, int line,
+                                       const char *message)
+{
+    fputs(prefix, stderr);
+    fputc(':', stderr);
+    fputc(' ', stderr);
+    fputs(message, stderr);
+    fputc('\n', stderr);
+    fputs("    at line ", stderr);
+    fputi(line, stderr);
+    fputs(" in file ", stderr);
+    fputs(file, stderr);
+    fputc('\n', stderr);
+    fputs("    in function ", stderr);
+    fputs(function_name, stderr);
+    fputc('\n', stderr);
+    abort();
 }
 
 // End the program with an error message.
 #define pf_panic(message) \
-    panic_impl("panic", __FILE__, __func__, __LINE__, false, (message))
+    panic_impl("panic", __FILE__, __func__, __LINE__, "%s", (message))
 
 // End the program with a formatted error message.
 #define pf_panicf(fmt, ...) \
-    panic_impl("panic", __FILE__, __func__, __LINE__, false, (fmt), __VA_ARGS__)
+    panic_impl("panic", __FILE__, __func__, __LINE__, (fmt), __VA_ARGS__)
 
 // Abort the program with an error message.
 #define pf_fatal(message) \
-    panic_impl("fatal", __FILE__, __func__, __LINE__, true, (message))
+    fatal_impl("fatal", __FILE__, __func__, __LINE__, (message))
 
 // Assert the truth of a condition, panicking with the given error message if it
 // is false.
@@ -268,7 +281,7 @@ noreturn static inline void panic_impl(const char *prefix, const char *file,
     do {                                                                   \
         if (!(expr))                                                       \
             panic_impl("assertion `" #expr "` failed", __FILE__, __func__, \
-                       __LINE__, false, (message));                        \
+                       __LINE__, "%s", (message));                         \
     } while (0)
 
 // Same as pf_assert but prints a formatted error message on failure.
@@ -276,13 +289,13 @@ noreturn static inline void panic_impl(const char *prefix, const char *file,
     do {                                                                   \
         if (!(expr))                                                       \
             panic_impl("assertion `" #expr "` failed", __FILE__, __func__, \
-                       __LINE__, false, (fmt), __VA_ARGS__);               \
+                       __LINE__, (fmt), __VA_ARGS__);                      \
     } while (0)
 
 // End the program with a formatted error message, indicating that an
 // implementation is not yet done.
 #define pf_todo(message) \
-    panic_impl("todo", __FILE__, __func__, __LINE__, false, (message))
+    panic_impl("todo", __FILE__, __func__, __LINE__, "%s", (message))
 
 /// ----------------
 /// Memory stuff
@@ -459,7 +472,7 @@ rune_t pf_rune_decode(char *s, size_t *len);
 // Encode a codepoint to UTF-8.
 // Returns byte size of the encoded codepoint, and the encoded bytes in `out`.
 // If `cp` is not a valid Unicode codepoint, -1 is returned.
-int pf_rune_encode(rune_t cp, char out[4]);
+int pf_rune_encode(rune_t cp, unsigned char out[4]);
 
 // Returns the ASCII value for the given rune_t if it is in range. Otherwise
 // it returns -1.
@@ -474,7 +487,7 @@ static inline pf_strv_t PF_STRTOVIEW(pf_str_t s)
 // Create a new pf_strv_t of size `len` from a C-string `buf`,
 // where `buf` is a buffer managed by the caller that MUST to have a size of at
 // least `len + 1` characters AND have `buf[len]` equal to '\0'.
-pf_strv_t pf_strv_new_from_cstring(const char *buf, int len);
+pf_strv_t pf_strv_new_from_cstring(const char *buf, size_t len);
 
 // Create a pf_strv_t from a string literal.
 #define PF_STRLIT(lit) pf_strv_new_from_cstring((lit), sizeof((lit)) - 1)
@@ -490,7 +503,7 @@ pf_str_t pf_str_new(const pf_allocator_t *allocator, size_t len);
 // allocator, to free the result. `allocator` can be left NULL to use the
 // default.
 pf_str_t pf_str_new_formatted(const pf_allocator_t *allocator, const char *fmt,
-                              ...);
+                              ...) _PF_PRINTF_FORMAT(2, 3);
 
 // Free a heap-allocated pf_str_t.
 void pf_str_free(const pf_allocator_t *allocator, pf_str_t s);
@@ -1035,50 +1048,51 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena)
 // UTF-8
 rune_t pf_rune_decode(char *s, size_t *len)
 {
+    byte_t c = (byte_t) *s;
     rune_t cp;
-    switch (*s & 0xf0) {
+    switch (c & 0xf0) {
     case 0xf0:
-        cp = *s & 7;
+        cp = c & 7;
         *len = 4;
         break;
     case 0xe0:
-        cp = *s & 0xf;
+        cp = c & 0xf;
         *len = 3;
         break;
     case 0xd0:
     case 0xc0:
-        cp = *s & 0x1f;
+        cp = c & 0x1f;
         *len = 2;
         break;
     default:
-        cp = *s;
+        cp = c;
         *len = 1;
         break;
     }
 
-    for (int i = *len; --i;) {
+    for (size_t i = *len; --i;) {
         cp = (cp << 6) | (*(++s) & 0x3f);
     }
     return cp;
 }
 
-int pf_rune_encode(rune_t cp, char out[4])
+int pf_rune_encode(rune_t cp, unsigned char out[4])
 {
     int len;
     if (cp <= 0x7f) {
-        out[0] = cp;
+        out[0] = (unsigned char) cp;
         len = 1;
     } else if (cp <= 0x7ff) {
-        out[0] = 0xc0 | (cp >> 6);
+        out[0] = 0xc0 | ((unsigned char) cp >> 6);
         out[1] = 0x80 | (cp & 0x3f);
         len = 2;
     } else if (cp <= 0xd7ff || (cp >= 0xe000 && cp <= 0xffff)) {
-        out[0] = 0xe0 | (cp >> 12);
+        out[0] = 0xe0 | ((unsigned char) cp >> 12);
         out[1] = 0x80 | ((cp >> 6) & 0x3f);
         out[2] = 0x80 | (cp & 0x3f);
         len = 3;
     } else if (cp >= 0x10000 && cp <= 0x10ffff) {
-        out[0] = 0xf0 | (cp >> 18);
+        out[0] = 0xf0 | ((unsigned char) cp >> 18);
         out[1] = 0x80 | ((cp >> 12) & 0x3f);
         out[2] = 0x80 | ((cp >> 6) & 0x3f);
         out[3] = 0x80 | (cp & 0x3f);
@@ -1089,7 +1103,7 @@ int pf_rune_encode(rune_t cp, char out[4])
     return len;
 }
 
-pf_strv_t pf_strv_new_from_cstring(const char *buf, int len)
+pf_strv_t pf_strv_new_from_cstring(const char *buf, size_t len)
 {
     return (pf_strv_t) {
         ._s = buf,
@@ -1116,13 +1130,14 @@ pf_str_t pf_str_new_formatted(const pf_allocator_t *allocator, const char *fmt,
     va_list args, args2;
     va_start(args, fmt);
     va_copy(args2, args);
-    int len = vsnprintf(NULL, 0, fmt, args);
+    int n = vsnprintf(NULL, 0, fmt, args);
     va_end(args);
 
-    if (len < 0) {
+    if (n < 0) {
         va_end(args2);
         pf_panic("failed to format string\n");
     }
+    size_t len = (size_t) n;
 
     char *buf = pf_mem_alloc(allocator, len + 1);
     if (!buf) {
@@ -1270,7 +1285,7 @@ rune_t _pf_strv_index(pf_strv_t sv, size_t idx)
         cps += 1;
     }
 
-    pf_panicf("invalid index %zu for s with %d codepoints", idx, cps);
+    pf_panicf("invalid index %zu for s with %zu codepoints", idx, cps);
 }
 
 rune_t _pf_str_index(pf_str_t s, size_t idx)
@@ -1327,11 +1342,8 @@ pf_strv_t _pf_strv_trim_right(pf_strv_t sv, const char *cutset)
         return sv;
 
     pf_strv_t res = sv;
-    int i = sv.len - 1;
-    while (i >= 0) {
-        char b = pf_str_index_byte(sv, i);
-        if (!is_in_cutset(cutset, b))
-            break;
+    size_t i = sv.len;
+    while (i > 0 && is_in_cutset(cutset, pf_str_index_byte(sv, i - 1))) {
         i--;
     }
 
