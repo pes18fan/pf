@@ -5,7 +5,7 @@ USAGE
     Define this in your source:
 
     #define PF_IMPLEMENTATION
-    #define "pf.h"
+    #include "pf.h"
 
 SECTIONS
     PANICS AND ASSERTIONS
