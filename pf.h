@@ -551,7 +551,7 @@ const char *pf_strv_to_cstring_unsafe(pf_strv_t s);
 const char *pf_strv_to_cstring(const pf_allocator_t *allocator, pf_strv_t s);
 
 void _pf_str_grow_with_charstar(const pf_allocator_t *allocator, pf_str_t *a,
-                                char *b);
+                                const char *b);
 void _pf_str_grow_with_strv(const pf_allocator_t *allocator, pf_str_t *a,
                             pf_strv_t b);
 void _pf_str_grow_with_str(const pf_allocator_t *allocator, pf_str_t *a,
@@ -567,7 +567,7 @@ void _pf_str_grow_with_str(const pf_allocator_t *allocator, pf_str_t *a,
     _Generic((b),                          \
         pf_str_t: _pf_str_grow_with_str,   \
         pf_strv_t: _pf_str_grow_with_strv, \
-        char *: _pf_str_grow_with_charstar)((allocator), (a), (b))
+        const char *: _pf_str_grow_with_charstar)((allocator), (a), (b))
 
 pf_str_t _pf_strv_concat(const pf_allocator_t *allocator, pf_strv_t a,
                          pf_strv_t b);
@@ -1234,8 +1234,11 @@ void _pf_str_grow_with_str(const pf_allocator_t *allocator, pf_str_t *a,
 { _pf_str_grow_with_strv(allocator, a, PF_STRTOVIEW(b)); }
 
 void _pf_str_grow_with_charstar(const pf_allocator_t *allocator, pf_str_t *a,
-                                char *b)
-{ _pf_str_grow_with_strv(allocator, a, PF_STRLIT(b)); }
+                                const char *b)
+{
+    _pf_str_grow_with_strv(allocator, a,
+                           pf_strv_new_from_cstring(b, strlen(b)));
+}
 
 pf_str_t _pf_strv_concat(const pf_allocator_t *allocator, pf_strv_t a,
                          pf_strv_t b)
