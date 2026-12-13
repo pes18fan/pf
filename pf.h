@@ -131,6 +131,8 @@ SHORT NAMES
 #define strv_to_cstring pf_strv_to_cstring
 #undef str_grow
 #define str_grow pf_str_grow
+#undef str_growf
+#define str_growf pf_str_growf
 #undef str_concat
 #define str_concat pf_str_concat
 #undef str_equal
@@ -587,17 +589,21 @@ void _pf_str_grow_with_strv(const pf_allocator_t *allocator, pf_str_t *a,
 void _pf_str_grow_with_str(const pf_allocator_t *allocator, pf_str_t *a,
                            pf_str_t b);
 
-// Grow a pf_str_t by concatenating another pf_str_t or pf_strv_t to it,
-// in-place.
+// Grow a pf_str_t by concatenating another pf_str_t, pf_strv_t or a plain C
+// string to it, in-place.
 // Allocates on the heap using `allocator`. Call pf_str_free, with the same
 // allocator, to free the result. `allocator` can be left NULL to use the
-// default.
-// This function reallocates `a` to fit `b`.
+// default. This function reallocates `a` to fit `b`.
 #define pf_str_grow(allocator, a, b)       \
     _Generic((b),                          \
         pf_str_t: _pf_str_grow_with_str,   \
         pf_strv_t: _pf_str_grow_with_strv, \
         char *: _pf_str_grow_with_charstar)((allocator), (a), (b))
+
+// Same as the char * variant of pf_str_grow, but formats `fmt` with the
+// variadic arguments before concatenating the result to `a`.
+void pf_str_growf(const pf_allocator_t *allocator, pf_str_t *a, const char *fmt,
+                  ...) _PF_PRINTF_FORMAT(3, 4);
 
 pf_str_t _pf_strv_concat(const pf_allocator_t *allocator, pf_strv_t a,
                          pf_strv_t b);
@@ -1268,6 +1274,33 @@ void _pf_str_grow_with_charstar(const pf_allocator_t *allocator, pf_str_t *a,
 {
     _pf_str_grow_with_strv(allocator, a,
                            pf_strv_new_from_cstring(b, strlen(b)));
+}
+
+void pf_str_growf(const pf_allocator_t *allocator, pf_str_t *a, const char *fmt,
+                  ...)
+{
+    va_list args, args2;
+    va_start(args, fmt);
+    va_copy(args2, args);
+    int n = vsnprintf(NULL, 0, fmt, args);
+    va_end(args);
+
+    if (n < 0) {
+        va_end(args2);
+        pf_panic("failed to format string\n");
+    }
+    size_t len = (size_t) n;
+
+    char *buf = pf_mem_alloc(allocator, len + 1);
+    if (!buf) {
+        va_end(args2);
+        pf_fatal("out of memory!");
+    }
+
+    vsnprintf(buf, len + 1, fmt, args2);
+    va_end(args2);
+    _pf_str_grow_with_charstar(allocator, a, buf);
+    pf_mem_free(allocator, buf);
 }
 
 pf_str_t _pf_strv_concat(const pf_allocator_t *allocator, pf_strv_t a,
