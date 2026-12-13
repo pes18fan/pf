@@ -478,6 +478,8 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
 // `SCRATCH` to perform temporary allocations.
 // As the arena and its backing buffer are all stack allocated variables they
 // are deallocated automatically once `BLOCK` concludes.
+// Naturally, `BLOCK` MUST be a `{}` block, or any construct that ends with one
+// (like a braced `for` loop or `if` statement).
 #define PF_WITH_SCRATCH_ARENA_SIZED(size, BLOCK)             \
     do {                                                     \
         byte_t __buf[size];                                  \
