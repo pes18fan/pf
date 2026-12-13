@@ -185,8 +185,36 @@ SHORT NAMES
 #include <string.h>
 
 // ----------------
-// Random aliases
+// Random aliases and useful stuff
 // ----------------
+
+#if defined(_WIN32) || defined(_WIN64)
+#define OS_WINDOWS
+#elif defined(__APPLE__) && defined(__MACH__)
+#define OS_MACOS
+#elif defined(__FreeBSD__)
+#define OS_FREEBSD
+#elif defined(__OpenBSD__)
+#define OS_OPENBSD
+#elif defined(__NetBSD__)
+#define OS_NETBSD
+#elif defined(__DragonFly__)
+#define OS_DRAGONFLY
+#elif defined(__linux__)
+#define OS_LINUX
+#elif defined(__unix__) || defined(__unix)
+#define OS_UNIX
+#else
+#define OS_UNKNOWN
+#endif
+
+#if defined(__GNUC__)
+#define COMPILER_GNU
+#elif defined(__clang__)
+#define COMPILER_CLANG
+#elif defined(_MSC_VER)
+#define COMPILER_MSVC
+#endif
 
 typedef uint8_t byte_t;
 
