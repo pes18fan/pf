@@ -198,6 +198,10 @@ SHORT NAMES
 // Random aliases and useful stuff
 // ----------------
 
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define CLAMP(n, lo, hi) (MAX(MIN(n, hi), lo))
+
 #if defined(_WIN32) || defined(_WIN64)
 #define OS_WINDOWS
 #elif defined(__APPLE__) && defined(__MACH__)
