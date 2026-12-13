@@ -19,7 +19,7 @@ void showcase_pf_str(void)
         size_t len;
         rune_t next = str_iterator_next(&it, &len);
         printf("\tlen: %zu, cp: %d, printed: ", len, next);
-        char cps[4];
+        unsigned char cps[4];
         int n = rune_encode(next, cps);
         if (n == -1) {
             printf("<invalid>");
