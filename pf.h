@@ -220,7 +220,7 @@ SHORT NAMES
 #define OS_UNIX
 #else
 #define OS_UNKNOWN
-#endif
+#endif /* defined(_WIN32) || defined(_WIN64) */
 
 #if defined(__GNUC__)
 #define COMPILER_GNU
