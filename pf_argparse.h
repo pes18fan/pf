@@ -172,6 +172,11 @@ int pf_argparse(pf_argparser_t *parser, int argc, const char *argv[]);
 #ifndef _PF_ARGPARSE_IMPLEMENTED
 #define _PF_ARGPARSE_IMPLEMENTED
 
+// Make sure pf.h itself is available!
+#ifndef PF_IMPLEMENTATION
+#define PF_IMPLEMENTATION
+#endif
+
 #include <errno.h>
 #include <limits.h>
 #include <stdarg.h>
