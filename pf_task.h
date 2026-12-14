@@ -113,6 +113,7 @@ void pf_task_deinit(pf_task_t *t, const pf_allocator_t *allocator);
 // Make sure pf.h itself is available!
 #ifndef PF_IMPLEMENTATION
 #define PF_IMPLEMENTATION
+#include "pf.h"
 #endif
 
 pf_task_t pf_task_init()
@@ -150,8 +151,7 @@ int pf_task_await_worker(pf_task_t *t, size_t id)
     if (_pf_task_done(t))
         pf_panic("attempt to await a worker in an already deinit-ed task");
 
-    if (atomic_load(&t->workers[id].done) == true)
-        return -1;
+    if (atomic_load(&t->workers[id].done) == true) return -1;
 
     thrd_t thrd = t->workers[id].thrd;
     int res;

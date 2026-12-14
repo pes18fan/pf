@@ -246,8 +246,7 @@ static inline void fputi(int n, FILE *stream)
     do {
         *--p = '0' + u % 10;
     } while (u /= 10);
-    if (n < 0)
-        *--p = '-';
+    if (n < 0) *--p = '-';
 
     size_t len = (size_t) (buf + sizeof buf - p);
     for (size_t i = 0; i < len; i++)
@@ -361,9 +360,7 @@ static inline size_t pf_align_up_s(size_t size, size_t alignment)
     size_t s = size;
     size_t a = alignment;
     size_t modulo = s & (a - 1);
-    if (modulo != 0) {
-        s += a - modulo;
-    }
+    if (modulo != 0) { s += a - modulo; }
     return s;
 }
 
@@ -374,9 +371,7 @@ static inline uintptr_t pf_align_up_u(uintptr_t ptr, size_t alignment)
     uintptr_t p = ptr;
     uintptr_t a = (uintptr_t) alignment;
     uintptr_t modulo = p & (a - 1);
-    if (modulo != 0) {
-        p += a - modulo;
-    }
+    if (modulo != 0) { p += a - modulo; }
     return p;
 }
 
@@ -779,9 +774,7 @@ bool pf_str_iterator_is_done(pf_str_iterator_t it);
             void *__buf = pf_mem_alloc(                                       \
                 __alloc,                                                      \
                 _PF_LIST_HEADER_SIZE + (PF_LIST_INITIAL_CAP * sizeof(*(l)))); \
-            if (!__buf) {                                                     \
-                pf_fatal("out of memory!");                                   \
-            }                                                                 \
+            if (!__buf) { pf_fatal("out of memory!"); }                       \
             size_t *__header = __buf;                                         \
             __header[0] = 0;                                                  \
             __header[1] = PF_LIST_INITIAL_CAP;                                \
@@ -808,9 +801,7 @@ bool pf_str_iterator_is_done(pf_str_iterator_t it);
                 __alloc, __header,                                            \
                 _PF_LIST_HEADER_SIZE + (__cap * sizeof(*(l))),                \
                 _PF_LIST_HEADER_SIZE + (__newcap * sizeof(*(l))));            \
-            if (!__buf) {                                                     \
-                pf_fatal("out of memory!");                                   \
-            }                                                                 \
+            if (!__buf) { pf_fatal("out of memory!"); }                       \
             __header = __buf;                                                 \
             __header[1] = __newcap;                                           \
             (l) = (void *) ((uint8_t *) __buf + _PF_LIST_HEADER_SIZE);        \
@@ -890,8 +881,7 @@ void *pf_mem_remap(const pf_allocator_t *allocator, void *ptr, size_t old_len,
 
 void pf_mem_free(const pf_allocator_t *allocator, void *ptr)
 {
-    if (ptr == NULL)
-        return;
+    if (ptr == NULL) return;
     pf_allocator_t used =
         allocator != NULL ? *allocator : pf_default_allocator();
     used.vtable->free(used.ctx, ptr);
@@ -948,8 +938,7 @@ static void *pf_default_allocator_alloc(void *ctx, size_t len)
 {
     (void) ctx;
     void *buf = malloc(len);
-    if (!buf)
-        return NULL;
+    if (!buf) return NULL;
     memset(buf, 0, len);
     return buf;
 }
@@ -960,8 +949,7 @@ static void *pf_default_allocator_remap(void *ctx, void *ptr, size_t old_len,
     (void) ctx;
     (void) old_len;
     void *buf = realloc(ptr, new_len);
-    if (!buf)
-        return NULL;
+    if (!buf) return NULL;
     if (new_len > old_len)
         memset((uint8_t *) buf + old_len, 0, new_len - old_len);
     return buf;
@@ -1067,8 +1055,7 @@ static void *pf_arena_allocator_remap_align(pf_arena_t *arena, void *ptr,
         else {
             void *new_memory =
                 pf_arena_allocator_alloc_align(arena, new_size, alignment);
-            if (new_memory == NULL)
-                return NULL;
+            if (new_memory == NULL) return NULL;
             size_t copy_size = old_size < new_size ? old_size : new_size;
             // Copy old memory to new
             memcpy(new_memory, old_memory, copy_size);
@@ -1185,9 +1172,7 @@ pf_strv_t pf_strv_new_from_cstring(const char *buf, size_t len)
 pf_str_t pf_str_new(const pf_allocator_t *allocator, size_t len)
 {
     char *buf = pf_mem_alloc(allocator, len + 1);  // for null terminator
-    if (!buf) {
-        pf_fatal("out of memory!");
-    }
+    if (!buf) { pf_fatal("out of memory!"); }
     buf[len] = '\0';
     return (pf_str_t) {
         ._s = buf,
@@ -1224,8 +1209,7 @@ pf_str_t pf_str_new_formatted(const pf_allocator_t *allocator, const char *fmt,
 
 void pf_str_free(const pf_allocator_t *allocator, pf_str_t s)
 {
-    if (s._s == NULL)
-        return;
+    if (s._s == NULL) return;
     pf_mem_free(allocator, s._s);
     s._s = NULL;
 }
@@ -1239,9 +1223,7 @@ const char *pf_strv_to_cstring_unsafe(pf_strv_t s)
 const char *pf_strv_to_cstring(const pf_allocator_t *allocator, pf_strv_t s)
 {
     char *buf = pf_mem_alloc(allocator, s.len + 1);
-    if (!buf) {
-        pf_fatal("out of memory!");
-    }
+    if (!buf) { pf_fatal("out of memory!"); }
 
     memcpy(buf, s._s, s.len);
     buf[s.len] = '\0';
@@ -1259,9 +1241,7 @@ void _pf_str_grow_with_strv(const pf_allocator_t *allocator, pf_str_t *a,
 
     size_t newlen = a->len + b.len;
     char *new = pf_mem_remap(allocator, a->_s, a->len + 1, newlen + 1);
-    if (!new) {
-        pf_fatal("out of memory!");
-    }
+    if (!new) { pf_fatal("out of memory!"); }
     a->_s = new;
 
     memcpy(a->_s + a->len, b._s, b.len);
@@ -1318,9 +1298,7 @@ pf_str_t _pf_strv_concat(const pf_allocator_t *allocator, pf_strv_t a,
 
     size_t len = a.len + b.len;
     char *buf = pf_mem_alloc(allocator, len + 1);
-    if (!buf) {
-        pf_fatal("out of memory!");
-    }
+    if (!buf) { pf_fatal("out of memory!"); }
 
     memcpy(buf, a._s, a.len);
     memcpy(buf + a.len, b._s, b.len);
@@ -1333,12 +1311,10 @@ pf_str_t _pf_str_concat(const pf_allocator_t *allocator, pf_str_t a, pf_str_t b)
 
 bool _pf_strv_equal(pf_strv_t a, pf_strv_t b)
 {
-    if (a.len != b.len)
-        return false;
+    if (a.len != b.len) return false;
 
     for (size_t i = 0; i < a.len; i++)
-        if (a._s[i] != b._s[i])
-            return false;
+        if (a._s[i] != b._s[i]) return false;
 
     return true;
 }
@@ -1382,8 +1358,7 @@ pf_rune_t _pf_strv_index(pf_strv_t sv, size_t idx)
     while (bytes < sv.len) {
         size_t len;
         pf_rune_t cp = pf_rune_decode((char *) p, &len);
-        if (cps == idx)
-            return cp;
+        if (cps == idx) return cp;
 
         p += len;
         bytes += len;
@@ -1412,9 +1387,7 @@ static bool is_in_cutset(const char *cutset, char c)
 {
     const char *p = cutset;
     while (*p) {
-        if (c == *p) {
-            return true;
-        }
+        if (c == *p) { return true; }
         p++;
     }
     return false;
@@ -1422,15 +1395,13 @@ static bool is_in_cutset(const char *cutset, char c)
 
 pf_strv_t _pf_strv_trim_left(pf_strv_t sv, const char *cutset)
 {
-    if (sv.len == 0 || (strcmp(cutset, "") == 0))
-        return sv;
+    if (sv.len == 0 || (strcmp(cutset, "") == 0)) return sv;
 
     pf_strv_t res = sv;
     size_t i = 0;
     while (i < sv.len) {
         char b = pf_str_index_byte(sv, i);
-        if (!is_in_cutset(cutset, b))
-            break;
+        if (!is_in_cutset(cutset, b)) break;
         i++;
     }
 
@@ -1443,8 +1414,7 @@ pf_strv_t _pf_str_trim_left(pf_str_t s, const char *cutset)
 
 pf_strv_t _pf_strv_trim_right(pf_strv_t sv, const char *cutset)
 {
-    if (sv.len == 0 || (strcmp(cutset, "") == 0))
-        return sv;
+    if (sv.len == 0 || (strcmp(cutset, "") == 0)) return sv;
 
     pf_strv_t res = sv;
     size_t i = sv.len;
@@ -1480,8 +1450,7 @@ void _pf_str_print(pf_str_t s)
 pf_str_iterator_t _pf_strv_iterator_new(pf_strv_t sv)
 {
     _pf_str_iterator_state_t state = _pf_str_iterator_iterating;
-    if (sv.len == 0)
-        state = _pf_str_iterator_done;
+    if (sv.len == 0) state = _pf_str_iterator_done;
     return (pf_str_iterator_t) { ._strv = sv, ._state = state };
 }
 
@@ -1497,17 +1466,13 @@ pf_rune_t pf_str_iterator_next(pf_str_iterator_t *it, size_t *len)
         pf_strv_t sv = it->_strv;
         const char *p = pf_strv_to_cstring_unsafe(sv);
         cp = pf_rune_decode((char *) p, &cplen);
-        if (len != NULL)
-            *len = cplen;
+        if (len != NULL) *len = cplen;
 
         it->_strv = pf_str_slice(it->_strv, cplen, it->_strv.len);
-        if (it->_strv.len <= 0) {
-            it->_state = _pf_str_iterator_done;
-        }
+        if (it->_strv.len <= 0) { it->_state = _pf_str_iterator_done; }
     } else {
         cp = 0;
-        if (len != NULL)
-            *len = 0;
+        if (len != NULL) *len = 0;
     }
 
     return (pf_rune_t) cp;

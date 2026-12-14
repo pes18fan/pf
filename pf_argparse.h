@@ -175,6 +175,7 @@ int pf_argparse(pf_argparser_t *parser, int argc, const char *argv[]);
 // Make sure pf.h itself is available!
 #ifndef PF_IMPLEMENTATION
 #define PF_IMPLEMENTATION
+#include "pf.h"
 #endif
 
 #include <errno.h>
@@ -232,9 +233,7 @@ pf_argparser_t *pf_argparser_make(pf_argparser_t *parent, const char *name,
     }
 
     pf_argparser_t *p = malloc(sizeof(pf_argparser_t));
-    if (!p) {
-        pf_fatal(strerror(errno));
-    }
+    if (!p) { pf_fatal(strerror(errno)); }
 
     // Set some sentinel values for the cases where no argument was read
     switch (kind) {
@@ -337,9 +336,7 @@ void pf_argparser_flag_add(pf_argparser_t *parser, const char *name,
     }
 
     pf_argparser_flag_t *f = malloc(sizeof(pf_argparser_flag_t));
-    if (!f) {
-        pf_fatal(strerror(errno));
-    }
+    if (!f) { pf_fatal(strerror(errno)); }
 
     // Set some sentinel values for the cases where no argument was read
     switch (kind) {
@@ -377,9 +374,7 @@ void pf_argparser_flag_add(pf_argparser_t *parser, const char *name,
 void pf_argparser_print_usage(pf_argparser_t *parser)
 {
     printf("%s", parser->name);
-    if (parser->description != NULL) {
-        printf(": %s", parser->description);
-    }
+    if (parser->description != NULL) { printf(": %s", parser->description); }
     printf("\n\n");
 
     printf("Usage:\n");
@@ -387,22 +382,16 @@ void pf_argparser_print_usage(pf_argparser_t *parser)
     if (parser->arg.kind == pf_argparser_arg_none) {
         printf("%s", parser->name);
 
-        if (parser->subparser_count > 0) {
-            printf(" <subcommand>");
-        }
+        if (parser->subparser_count > 0) { printf(" <subcommand>"); }
 
-        if (parser->flag_count > 0) {
-            printf(" <flags>");
-        }
+        if (parser->flag_count > 0) { printf(" <flags>"); }
     } else {
         printf("%s <%s>", parser->name, pf_argument_kind_str(parser->arg.kind));
 
         // No subparser_count check here, as a parser that takes an argument
         // is NOT allowed to have any subcommands
 
-        if (parser->flag_count > 0) {
-            printf(" <flags>");
-        }
+        if (parser->flag_count > 0) { printf(" <flags>"); }
 
         if (parser->arg.description != NULL) {
             printf("\n\n");
@@ -439,9 +428,7 @@ void pf_argparser_print_usage(pf_argparser_t *parser)
 
             printf("    ");
             printf("%s", flag->name);
-            if (flag->short_name != NULL) {
-                printf(", %s", flag->short_name);
-            }
+            if (flag->short_name != NULL) { printf(", %s", flag->short_name); }
 
             if (flag->description != NULL) {
                 printf("    %s", flag->description);
@@ -588,8 +575,7 @@ static int pf_parse_argument_flag(pf_argparser_flag_t *flag, int argc,
 // parsed. Returns -1 on error.
 static int pf_parse_flags(pf_argparser_t *parser, int argc, const char *argv[])
 {
-    if (argc == 0)
-        return 0;
+    if (argc == 0) return 0;
 
     int initial_argc = argc;
 
@@ -627,8 +613,7 @@ static int pf_parse_flags(pf_argparser_t *parser, int argc, const char *argv[])
 
         // Try to parse argument
         int skipped = pf_parse_argument_flag(received_flag, argc, argv);
-        if (skipped == -1)
-            return skipped;
+        if (skipped == -1) return skipped;
 
         argv += skipped;
         argc -= skipped;
@@ -651,8 +636,7 @@ int pf_argparse(pf_argparser_t *parser, int argc, const char *argv[])
 
     // Try to parse flags
     skipped = pf_parse_flags(parser, argc, argv);
-    if (skipped == -1)
-        return skipped;
+    if (skipped == -1) return skipped;
 
     argv += skipped;
     argc -= skipped;
@@ -674,8 +658,7 @@ int pf_argparse(pf_argparser_t *parser, int argc, const char *argv[])
         }
 
         skipped = pf_argparse(received_subparser, argc, argv);
-        if (skipped == -1)
-            return skipped;
+        if (skipped == -1) return skipped;
 
         argv += skipped;
         argc -= skipped;
@@ -683,24 +666,21 @@ int pf_argparse(pf_argparser_t *parser, int argc, const char *argv[])
 
     // Try to parse flags... again
     skipped = pf_parse_flags(parser, argc, argv);
-    if (skipped == -1)
-        return skipped;
+    if (skipped == -1) return skipped;
 
     argv += skipped;
     argc -= skipped;
 
     // Try to parse argument
     skipped = pf_parse_argument(parser, argc, argv);
-    if (skipped == -1)
-        goto die;
+    if (skipped == -1) goto die;
 
     argv += skipped;
     argc -= skipped;
 
     // Parse any remaining flags...
     skipped = pf_parse_flags(parser, argc, argv);
-    if (skipped == -1)
-        return skipped;
+    if (skipped == -1) return skipped;
 
     argc -= skipped;
 
