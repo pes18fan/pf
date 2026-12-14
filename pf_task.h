@@ -1,3 +1,25 @@
+/*
+    pf_task.h: Abstractions for structured concurrency
+
+USAGE
+    Define this in your source:
+
+    #define PF_TASK_IMPLEMENTATION
+    #define "pf_task.h"
+
+    This library depends on `pf.h`, so that file must be placed alongside it.
+
+HOW TO USE
+    See usage.c in the root of the repository for a simple example.
+
+SHORT NAMES
+    For convenience of use, the library exposes shorter declarations not
+    qualified with the "pf_" prefix. If these conflict with the names in your
+    code, define this flag before including the header:
+
+    #define PF_TASK_NO_SHORT_NAMES
+*/
+
 #ifndef PF_TASK_H
 #define PF_TASK_H
 
