@@ -23,8 +23,12 @@ Still VERY incomplete!
         - Uses the `allocator_t` interface.
 - pf_argparse.h
     - A CLI argument parser.
+- pf_task.h
+    - A library providing a 'task' abstraction with 'spawn' and 'await'
+        operations for structured concurrency.
 
 ## TODO
 
 - hashmaps
 - argparse rewrite
+- 'cancel' operation for pf_task
