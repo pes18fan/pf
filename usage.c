@@ -197,18 +197,22 @@ int worker2(void *arg)
     printf("doing some other stuff\n");
     struct timespec ts = { .tv_sec = 1, .tv_nsec = 0 };
     thrd_sleep(&ts, NULL);
-    return 0;
+    return 42;
 }
 
 int worker3(void *arg)
 {
     (void) arg;
     printf("doing some other other stuff after the other stuff\n");
+    struct timespec ts = { .tv_sec = 1, .tv_nsec = 0 };
+    thrd_sleep(&ts, NULL);
     return 0;
 }
 
 void showcase_pf_task(void)
 {
+    puts("---- PF_TASK ----");
+
     printf("about to do concurrent stuff\n");
 
     TASK(NULL, {
@@ -219,11 +223,12 @@ void showcase_pf_task(void)
         size_t id = SPAWN(worker2, NULL);
 
         // Wait for the second one...
-        AWAIT(id);
+        int ret = AWAIT(id);
+        printf("got %d from the 'other stuff'\n", ret);
 
         // Spawn another!
         SPAWN(worker3, NULL);
-    });
+    });  // All spawned must end before TASK ends.
 
     printf("all done!\n");
 }
