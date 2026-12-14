@@ -61,7 +61,7 @@ struct pf_task_t {
 };
 
 // Create a task.
-pf_task_t pf_task_init();
+pf_task_t pf_task_init(void);
 
 // Run `fn` taking argument `arg` concurrently within the task `t`.
 // Returns a handle to the task which can be used to await it with
@@ -116,7 +116,7 @@ void pf_task_deinit(pf_task_t *t, const pf_allocator_t *allocator);
 #include "pf.h"
 #endif
 
-pf_task_t pf_task_init()
+pf_task_t pf_task_init(void)
 {
     return (pf_task_t) {
         .done = false,
@@ -135,7 +135,6 @@ size_t pf_task_spawn_worker(pf_task_t *t, const pf_allocator_t *allocator,
 
     pf_list_append(allocator, t->workers,
                    ((_pf_worker_t) {
-                       .thrd = (thrd_t) {},
                        .done = false,
                    }));
     size_t id = pf_list_len(t->workers) - 1;
