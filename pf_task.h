@@ -86,12 +86,12 @@ void pf_task_deinit(pf_task_t *t, const pf_allocator_t *allocator);
 // deinitialized and all concurrent tasks are joined at once.
 // `BLOCK` MUST be a `{}` block, or any construct that ends with one (like a
 // braced `for` loop or `if` statement).
-#define PF_TASK(allocator_ptr, BLOCK)          \
-    do {                                       \
-        pf_task_t __t = pf_task_init();        \
-        pf_allocator_t *__a = (allocator_ptr); \
-        BLOCK                                  \
-        pf_task_deinit(&__t, allocator_ptr);   \
+#define PF_TASK(allocator_ptr, BLOCK)                \
+    do {                                             \
+        pf_task_t __t = pf_task_init();              \
+        const pf_allocator_t *__a = (allocator_ptr); \
+        BLOCK                                        \
+        pf_task_deinit(&__t, allocator_ptr);         \
     } while (0)
 
 // Spawns the worker `fn` concurrently with `arg` passed to it and returns a
