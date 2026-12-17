@@ -104,7 +104,7 @@ void pf_task_deinit(pf_task_t *t, const pf_allocator_t *allocator);
 // This MUST be called inside a `TASK` block.
 #define PF_AWAIT(id) pf_task_await_worker(&__t, id)
 
-#endif  // PF_TASK_H
+#endif // PF_TASK_H
 
 #ifdef PF_TASK_IMPLEMENTATION
 #ifndef _PF_TASK_IMPLEMENTED
@@ -173,5 +173,5 @@ void pf_task_deinit(pf_task_t *t, const pf_allocator_t *allocator)
     pf_list_deinit(allocator, t->workers);
 }
 
-#endif  // _PF_TASK_IMPLEMENTED
-#endif  // PF_TASK_IMPLEMENTATION
+#endif // _PF_TASK_IMPLEMENTED
+#endif // PF_TASK_IMPLEMENTATION

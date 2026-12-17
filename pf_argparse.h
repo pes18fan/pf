@@ -47,10 +47,10 @@ SHORT NAMES
 #define PF_ARG_MAX_SUBPARSERS 16
 
 typedef enum {
-    pf_argparser_arg_int,      // The `int` type.
-    pf_argparser_arg_str,      // A `const char *`.
-    pf_argparser_arg_boolean,  // A `_Bool`/`bool`, or any integer type.
-    pf_argparser_arg_none,     // No argument.
+    pf_argparser_arg_int,     // The `int` type.
+    pf_argparser_arg_str,     // A `const char *`.
+    pf_argparser_arg_boolean, // A `_Bool`/`bool`, or any integer type.
+    pf_argparser_arg_none,    // No argument.
 } pf_argparser_arg_kind_t;
 
 // An argument taken by a flag or subcommand.
@@ -247,7 +247,7 @@ pf_argparser_t *pf_argparser_make(pf_argparser_t *parent, const char *name,
         *((bool *) arg_ptr) = false;
         break;
     case pf_argparser_arg_none:
-        break;  // nothing to do
+        break; // nothing to do
     default:
         pf_panicf("invalid argument kind %d", kind);
     }
@@ -350,7 +350,7 @@ void pf_argparser_flag_add(pf_argparser_t *parser, const char *name,
         *((bool *) arg_ptr) = false;
         break;
     case pf_argparser_arg_none:
-        break;  // nothing to do
+        break; // nothing to do
     default:
         pf_panicf("invalid argument kind %d", kind);
     }
@@ -691,5 +691,5 @@ die:
     return -1;
 }
 
-#endif  // _PF_ARGPARSE_IMPLEMENTED
-#endif  // PF_ARGPARSE_IMPLEMENTATION
+#endif // _PF_ARGPARSE_IMPLEMENTED
+#endif // PF_ARGPARSE_IMPLEMENTATION

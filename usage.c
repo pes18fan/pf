@@ -228,7 +228,7 @@ void showcase_pf_task(void)
 
         // Spawn another!
         SPAWN(worker3, NULL);
-    });  // All spawned must end before TASK ends.
+    }); // All spawned must end before TASK ends.
 
     printf("all done!\n");
 }
