@@ -202,25 +202,47 @@ SHORT NAMES
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define CLAMP(n, lo, hi) (MAX(MIN(n, hi), lo))
 
+// clang-format off
 #if defined(_WIN32) || defined(_WIN64)
-#define OS_WINDOWS
+    #ifndef OS_WINDOWS
+    #define OS_WINDOWS 1
+    #endif
 #elif defined(__APPLE__) && defined(__MACH__)
-#define OS_MACOS
-#elif defined(__FreeBSD__)
-#define OS_FREEBSD
-#elif defined(__OpenBSD__)
-#define OS_OPENBSD
-#elif defined(__NetBSD__)
-#define OS_NETBSD
-#elif defined(__DragonFly__)
-#define OS_DRAGONFLY
-#elif defined(__linux__)
-#define OS_LINUX
-#elif defined(__unix__) || defined(__unix)
-#define OS_UNIX
+    #ifndef OS_MACOS
+    #define OS_MACOS 1
+    #endif
+#elif defined(__unix__)
+    #ifndef OS_UNIX
+    #define OS_UNIX 1
+    #endif
+
+    #if defined(__linux__)
+        #ifndef OS_LINUX
+        #define OS_LINUX 1
+        #endif
+    #elif defined(__FreeBSD__) || defined(__FreeBSD_kernel__)
+        #ifndef OS_FREEBSD
+        #define OS_FREEBSD 1
+        #endif
+    #elif defined(__OpenBSD__)
+        #ifndef OS_OPENBSD
+        #define OS_OPENBSD 1
+        #endif
+    #elif defined(__NetBSD__)
+        #ifndef OS_NETBSD
+        #define OS_NETBSD 1
+        #endif
+    #elif defined(__DragonFly__)
+        #ifndef OS_DRAGONFLY
+        #define OS_DRAGONFLY 1
+        #endif
+    #endif
 #else
-#define OS_UNKNOWN
-#endif /* defined(_WIN32) || defined(_WIN64) */
+    #ifndef OS_UNKNOWN
+    #define OS_UNKNOWN 1
+    #endif
+#endif
+// clang-format on
 
 #if defined(__GNUC__)
 #define COMPILER_GNU
