@@ -187,7 +187,6 @@ SHORT NAMES
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h> // size_t
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
