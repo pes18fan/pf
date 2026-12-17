@@ -1444,7 +1444,7 @@ pf_strv_t _pf_strv_trim_right(pf_strv_t sv, const char *cutset)
         i--;
     }
 
-    res = pf_str_slice(res, 0, i + 1);
+    res = pf_str_slice(res, 0, i);
     return res;
 }
 
