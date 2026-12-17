@@ -132,7 +132,7 @@ void showcase_pf_allocator(void)
     // Doing scratch work
     SCRATCH({
         printf("SCRATCH:\n");
-        char *mem = mem_alloc(SCRATCH, 13);
+        char *mem = mem_alloc(ARENA, 13);
         strv_t str2 = STRLIT("in scratch!");
         for (size_t i = 0; i < str2.len; i++) {
             mem[i] = str_index_byte(str2, i);
