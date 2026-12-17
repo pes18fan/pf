@@ -177,21 +177,21 @@ SHORT NAMES
 #define list_pop pf_list_pop
 #undef list_deinit
 #define list_deinit pf_list_deinit
-#endif  // PF_NO_SHORT_NAMES
+#endif // PF_NO_SHORT_NAMES
 
 /// ----------------
 /// Headers
 /// ----------------
 
-#include <stdalign.h>  // For memory stuff
+#include <stdalign.h> // For memory stuff
 #include <stdarg.h>
 #include <stdbool.h>
-#include <stddef.h>  // size_t
+#include <stddef.h> // size_t
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdnoreturn.h>  // For panic_impl
+#include <stdnoreturn.h> // For panic_impl
 #include <string.h>
 
 // ----------------
@@ -505,8 +505,8 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
 
 // A growable string encoded in UTF-8.
 typedef struct {
-    char *_s;    // Pointer to the start of the string.
-    size_t len;  // Length of the string in bytes.
+    char *_s;   // Pointer to the start of the string.
+    size_t len; // Length of the string in bytes.
 } pf_str_t;
 
 // A slice, or non-owning view, of a pf_str_t.
@@ -706,12 +706,12 @@ void _pf_str_print(pf_str_t s);
 typedef enum {
     _pf_str_iterator_iterating,
     _pf_str_iterator_done,
-} _pf_str_iterator_state_t;  // State of the iterator.
+} _pf_str_iterator_state_t; // State of the iterator.
 
 // An iterator over codepoints in a pf_strv_t.
 typedef struct {
-    pf_strv_t _strv;                  // String view being iterated over.
-    _pf_str_iterator_state_t _state;  // State of the iterator.
+    pf_strv_t _strv;                 // String view being iterated over.
+    _pf_str_iterator_state_t _state; // State of the iterator.
 } pf_str_iterator_t;
 
 pf_str_iterator_t _pf_strv_iterator_new(pf_strv_t sv);
@@ -845,7 +845,7 @@ bool pf_str_iterator_is_done(pf_str_iterator_t it);
         }                                                                     \
     } while (0)
 
-#endif  // PF_H
+#endif // PF_H
 
 /// ----------------
 /// Implementation
@@ -1156,7 +1156,7 @@ int pf_rune_encode(pf_rune_t cp, unsigned char out[4])
         out[3] = 0x80 | (cp & 0x3f);
         len = 4;
     } else {
-        len = -1;  // invalid codepoint
+        len = -1; // invalid codepoint
     }
     return len;
 }
@@ -1171,7 +1171,7 @@ pf_strv_t pf_strv_new_from_cstring(const char *buf, size_t len)
 
 pf_str_t pf_str_new(const pf_allocator_t *allocator, size_t len)
 {
-    char *buf = pf_mem_alloc(allocator, len + 1);  // for null terminator
+    char *buf = pf_mem_alloc(allocator, len + 1); // for null terminator
     if (!buf) { pf_fatal("out of memory!"); }
     buf[len] = '\0';
     return (pf_str_t) {
@@ -1481,5 +1481,5 @@ pf_rune_t pf_str_iterator_next(pf_str_iterator_t *it, size_t *len)
 bool pf_str_iterator_is_done(pf_str_iterator_t it)
 { return it._state == _pf_str_iterator_done; }
 
-#endif  // _PF_IMPLEMENTED
-#endif  // PF_IMPLEMENTATION
+#endif // _PF_IMPLEMENTED
+#endif // PF_IMPLEMENTATION
