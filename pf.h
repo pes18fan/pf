@@ -95,10 +95,10 @@ SHORT NAMES
 #define arena_init pf_arena_init
 #undef arena_allocator
 #define arena_allocator pf_arena_allocator
-#undef WITH_SCRATCH_ARENA_SIZED
-#define WITH_SCRATCH_ARENA_SIZED PF_WITH_SCRATCH_ARENA_SIZED
-#undef WITH_SCRATCH_ARENA
-#define WITH_SCRATCH_ARENA PF_WITH_SCRATCH_ARENA
+#undef SCRATCH_SIZED
+#define SCRATCH_SIZED PF_SCRATCH_SIZED
+#undef SCRATCH
+#define SCRATCH PF_SCRATCH
 #undef str_t
 #define str_t pf_str_t
 #undef strv_t
@@ -177,7 +177,7 @@ SHORT NAMES
 #define list_pop pf_list_pop
 #undef list_deinit
 #define list_deinit pf_list_deinit
-#endif // PF_NO_SHORT_NAMES
+#endif  // PF_NO_SHORT_NAMES
 
 /// ----------------
 /// Headers
@@ -506,7 +506,7 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
 // are deallocated automatically once `BLOCK` concludes.
 // Naturally, `BLOCK` MUST be a `{}` block, or any construct that ends with one
 // (like a braced `for` loop or `if` statement).
-#define PF_WITH_SCRATCH_ARENA_SIZED(size, BLOCK)                \
+#define PF_SCRATCH_SIZED(size, BLOCK)                           \
     do {                                                        \
         pf_byte_t __buf[size];                                  \
         pf_arena_t __arena;                                     \
@@ -514,11 +514,10 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
         pf_allocator_t __allocator = arena_allocator(&__arena); \
         const pf_allocator_t *SCRATCH = &__allocator;           \
         BLOCK                                                   \
-    } while (0);
+    } while (0)
 
-// Same as PF_WITH_SCRATCH_ARENA_SIZED, but with a predefined arena size of
-// 512 bytes.
-#define PF_WITH_SCRATCH_ARENA(BLOCK) PF_WITH_SCRATCH_ARENA_SIZED(512, BLOCK)
+// Same as PF_SCRATCH_SIZED, but with a predefined arena size of 512 bytes.
+#define PF_SCRATCH(BLOCK) PF_SCRATCH_SIZED(512, BLOCK)
 
 /// ----------------
 /// Strings and string views
