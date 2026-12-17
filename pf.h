@@ -177,7 +177,7 @@ SHORT NAMES
 #define list_pop pf_list_pop
 #undef list_deinit
 #define list_deinit pf_list_deinit
-#endif  // PF_NO_SHORT_NAMES
+#endif // PF_NO_SHORT_NAMES
 
 /// ----------------
 /// Headers
@@ -499,9 +499,9 @@ void pf_arena_init(pf_arena_t *arena, void *backing_buf,
 pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
 
 // Expands to a block which prepares a arena allocator backed by a buffer with
-// a size of `size` bytes and places a pointer to it in the variable `SCRATCH`,
+// a size of `size` bytes and places a pointer to it in the variable `ARENA`,
 // and inserts `BLOCK`; thus allowing the code in `BLOCK` to access the variable
-// `SCRATCH` to perform temporary allocations.
+// `ARENA` to perform temporary allocations.
 // As the arena and its backing buffer are all stack allocated variables they
 // are deallocated automatically once `BLOCK` concludes.
 // Naturally, `BLOCK` MUST be a `{}` block, or any construct that ends with one
@@ -512,7 +512,7 @@ pf_allocator_t pf_arena_allocator(pf_arena_t *arena);
         pf_arena_t __arena;                                     \
         pf_arena_init(&__arena, __buf, sizeof __buf);           \
         pf_allocator_t __allocator = arena_allocator(&__arena); \
-        const pf_allocator_t *SCRATCH = &__allocator;           \
+        const pf_allocator_t *ARENA = &__allocator;             \
         BLOCK                                                   \
     } while (0)
 
