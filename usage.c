@@ -130,7 +130,7 @@ void showcase_pf_allocator(void)
     mem_free_all(&alloc);
 
     // Doing scratch work
-    WITH_SCRATCH_ARENA({
+    SCRATCH({
         printf("SCRATCH:\n");
         char *mem = mem_alloc(SCRATCH, 13);
         strv_t str2 = STRLIT("in scratch!");
@@ -138,7 +138,7 @@ void showcase_pf_allocator(void)
             mem[i] = str_index_byte(str2, i);
             printf("we have: %c\n", mem[i]);
         }
-    })
+    });
 
     mem_free(NULL, buf);
 }
