@@ -23,6 +23,18 @@ SHORT NAMES
 #ifndef PF_TASK_H
 #define PF_TASK_H
 
+#if !defined(__STDC_VERSION__) || (__STDC_VERSION__ < 201112L)
+#error C11 support required!
+#endif
+
+#ifdef __STDC_NO_THREADS__
+#error C11 threads required!
+#endif
+
+#ifdef __STDC_NO_ATOMICS__
+#error C11 atomics required!
+#endif
+
 #ifndef PF_TASK_NO_SHORT_NAMES
 #define task_t pf_task_t
 #define task_init pf_task_init

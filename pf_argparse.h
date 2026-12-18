@@ -23,6 +23,10 @@ SHORT NAMES
 #ifndef PF_ARGPARSE_H
 #define PF_ARGPARSE_H
 
+#if !defined(__STDC_VERSION__) || (__STDC_VERSION__ < 201112L)
+#error C11 support required!
+#endif
+
 #ifndef PF_ARGPARSE_NO_SHORT_NAMES
 #define ARG_MAX_FLAGS PF_ARG_MAX_FLAGS
 #define ARG_MAX_SUBPARSERS PF_ARG_MAX_SUBPARSERS
